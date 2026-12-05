@@ -1,0 +1,48 @@
+name: Telegram News
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Check feeds without delivering messages
+        type: boolean
+        default: true
+permissions: {}
+concurrency:
+  group: telegram-news
+  cancel-in-progress: false
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+      PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
+    steps:
+      - uses: actions/setup-node@v4
+        if: env.TGCLOUD_TOKEN != ''
+        with:
+          node-version: '24'
+      - name: Run Telegram news job
+        if: env.TGCLOUD_TOKEN != ''
+        run: |
+          [[ "$TGCLOUD_TOKEN" == app7881793562:* ]]
+          mkdir -p "$RUNNER_TEMP/telegram-news"
+          cd "$RUNNER_TEMP/telegram-news"
+          npm install --no-audit --no-fund @tgcloud/cli@0.2.0
+          node_modules/.bin/tgcloud init
+          node_modules/.bin/tgcloud pull
+          cat > tgcloud/endpoints/newsTick.js <<'JS'
+          import { scheduledNews } from '../lib/news.js';
+          export default async function (input, ctx) {
+            if (ctx?.initData) return { ok: false };
+            return scheduledNews({ preview: input.preview === true });
+          }
+          JS
+          payload='{}'
+          if [[ "$PREVIEW" == true ]]; then payload='{"preview":true}'; fi
+          node_modules/.bin/tgcloud run endpoints/newsTick "$payload"
+      - name: Report missing secret
+        if: env.TGCLOUD_TOKEN == ''
+        run: echo "::notice::Add the TGCLOUD_TOKEN repository secret to enable delivery"
