@@ -1,0 +1,65 @@
+{
+  "topics": {
+    "world": "🌍 Мир и политика",
+    "it": "💻 IT и технологии",
+    "ai": "🤖 Искусственный интеллект",
+    "infra": "🖥 Системное администрирование",
+    "security": "🛡 Информационная безопасность",
+    "cve": "🚨 CVE и CISA KEV",
+    "economy": "📈 Экономика",
+    "moscow": "🏙 Москва",
+    "russia": "🇷🇺 Россия"
+  },
+  "feeds": [
+    {
+      "category": "ai",
+      "name": "Хабр / AI",
+      "url": "https://habr.com/ru/rss/hub/artificial_intelligence/all/"
+    },
+    {
+      "category": "infra",
+      "name": "Хабр / Администрирование",
+      "url": "https://habr.com/ru/rss/hub/sys_admin/all/"
+    },
+    {
+      "category": "security",
+      "name": "Хабр / ИБ",
+      "url": "https://habr.com/ru/rss/hub/infosecurity/all/"
+    },
+    {
+      "category": "it",
+      "name": "Хабр / Новости",
+      "url": "https://habr.com/ru/rss/news/"
+    },
+    {
+      "category": "economy",
+      "name": "РБК",
+      "url": "https://rssexport.rbc.ru/rbcnews/news/30/full.rss",
+      "match": "экономик|финанс|банк|бирж|инфляц|рубл|нефт|рынок"
+    },
+    {
+      "category": "moscow",
+      "name": "РИА Новости",
+      "url": "https://ria.ru/export/rss2/index.xml",
+      "match": "москв|столиц|московск"
+    },
+    {
+      "category": "russia",
+      "name": "РИА Новости",
+      "url": "https://ria.ru/export/rss2/index.xml",
+      "match": "росси|региона|госдум|российск|федеральн"
+    },
+    {
+      "category": "world",
+      "name": "РИА Новости",
+      "url": "https://ria.ru/export/rss2/index.xml",
+      "match": "политик|международ|президент|правительств|дипломат|парламент|оон|нато|выбор"
+    },
+    {
+      "category": "world",
+      "name": "Коммерсантъ",
+      "url": "https://www.kommersant.ru/RSS/news.xml",
+      "match": "политик|международ|президент|правительств|дипломат|парламент|оон|нато|выбор"
+    }
+  ]
+}
