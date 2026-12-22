@@ -1,0 +1,46 @@
+name: Forum News and CVE
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview = read only; setup = create topics; deliver = publish'
+        type: choice
+        options: [preview, setup, deliver]
+        default: preview
+permissions:
+  contents: read
+concurrency:
+  group: forum-news-v1
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m unittest discover -s forum_news -p 'test_*.py'
+      - run: python3 forum_news/runner.py preview
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+  publish:
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.mode != 'preview') || (github.event_name == 'schedule' && vars.FORUM_NEWS_ENABLED == 'true'))
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s forum_news -p 'test_*.py'
+      - run: python3 forum_news/runner.py "$MODE"
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'deliver' || inputs.mode }}
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          FORUM_CHAT_ID: ${{ secrets.FORUM_CHAT_ID }}
+          FORUM_TOPICS_JSON: ${{ secrets.FORUM_TOPICS_JSON }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
